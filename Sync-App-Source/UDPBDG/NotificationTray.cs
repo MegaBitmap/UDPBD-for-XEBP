@@ -39,8 +39,6 @@ internal partial class NotificationTray : ApplicationContext
     public const string oldSettings = "OldSettings.ini";
     public const string vhdxFile = "PS2-Games-exFAT-udpbd.vhdx";
     public const string vhdxLabel = "PS2-exFAT";
-    private const string pythonFolderDLL = @"\Python314\python314.dll";
-    private const string pythonVersion = "3.14";
     private const int listenPort = 0x4712;
     public static StringBuilder conHistory = new();
     private CustomConsole? customConsole;
@@ -51,7 +49,6 @@ internal partial class NotificationTray : ApplicationContext
     public NotificationTray()
     {
         CheckAlreadyRunning();
-        CheckFiles();
         GetConsole();
         InitNotifyIcon();
     }
@@ -130,18 +127,26 @@ internal partial class NotificationTray : ApplicationContext
     {
         GetInterferingProcess();
         Console.WriteLine("Starting Server . . .");
-        Func<int> serverFunc = new(() => run_vexfat_server(gamePath));
+        Func<int>? serverFunc = null;
         if (ServerName.Contains("udpbd-server", StringComparison.CurrentCultureIgnoreCase))
         {
+            CheckFile("udpbd_server.dll");
             serverFunc = new Func<int>(() => Run_udpbd_server($"\\\\.\\{gamePath}"));
         }
         else if (ServerName.Contains("udpfs_bd", StringComparison.CurrentCultureIgnoreCase))
         {
+            CheckFile("udpfs_server/udpfs_server.py");
             serverFunc = new Func<int>(() => Run_udpfs_server("block-device", gamePath));
         }
         else if (ServerName.Contains("udpfs", StringComparison.CurrentCultureIgnoreCase))
         {
+            CheckFile("udpfs_server/udpfs_server.py");
             serverFunc = new Func<int>(() => Run_udpfs_server("root-dir", gamePath));
+        }
+        else
+        {
+            CheckFile("udpbd_vexfat.dll");
+            serverFunc = new(() => run_vexfat_server(gamePath));
         }
         isActive = true;
         notifyIcon.Icon = Resources.OKIcon;
@@ -227,9 +232,14 @@ internal partial class NotificationTray : ApplicationContext
     private static string GetPythonDLL()
     {
         string[] python_paths = [
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + pythonFolderDLL,
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) +
-            @"\Programs\Python" + pythonFolderDLL
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Python315\python315.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Python\Python315\python315.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Python314\python314.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Python\Python314\python314.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Python313\python313.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Python\Python313\python313.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Python312\python312.dll",
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Python\Python312\python312.dll",
         ];
         string found_python_path = "";
         foreach (string python_path in python_paths)
@@ -245,7 +255,7 @@ internal partial class NotificationTray : ApplicationContext
             isActive = false;
             notifyIcon.Icon = Resources.XIcon;
             notifyIcon.Text = $"{ServerName} failed, python is missing";
-            MessageBox.Show($"Failed to find a python {pythonVersion} installation.\n" +
+            MessageBox.Show($"Failed to find a python 3.12-3.15 installation.\n" +
                 $"Install python to either:\n{python_paths[0]}\nor\n{python_paths[1]}",
                 "Failed to find python", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Environment.Exit(-1);
@@ -255,19 +265,16 @@ internal partial class NotificationTray : ApplicationContext
 
     private void MenuItemSettings_Click(object? sender, EventArgs e)
     {
-        ResetSettings();
+        RestartNew();
     }
 
-    private static void CheckFiles()
+    private static void CheckFile(string file)
     {
-        string[] files = ["udpbd_server.dll", "udpbd_vexfat.dll"];
-        foreach (var file in files)
+        if (!File.Exists(file))
         {
-            if (!File.Exists(file))
-            {
-                MessageBox.Show($"The file {file} is missing.", "File Missing", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                Environment.Exit(-1);
-            }
+            MessageBox.Show($"The file {file} is missing.", "File Missing", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ResetSettings();
+            Environment.Exit(-1);
         }
     }
 
@@ -287,12 +294,13 @@ internal partial class NotificationTray : ApplicationContext
         string? tempPath = settingsReader.ReadLine();
         string? tempServer = settingsReader.ReadLine();
         string? startupConsole = settingsReader.ReadLine();
+        string? listenConsoleSetting = settingsReader.ReadLine();
         settingsReader.Close();
         if (string.IsNullOrEmpty(tempPath) || string.IsNullOrEmpty(tempServer))
         {
             MessageBox.Show($"Failed to read the settings file {settingsFile}",
                 "Error Reading Settings", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            ResetSettings();
+            RestartNew();
             return;
         }
         ServerName = tempServer;
@@ -303,7 +311,7 @@ internal partial class NotificationTray : ApplicationContext
             {
                 MessageBox.Show($"Failed to mount the disk image '{tempPath}'",
                     "Error Mounting VHDX", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                ResetSettings();
+                RestartNew();
                 return;
             }
             gamePath = $"{driveLetter}:";
@@ -314,7 +322,7 @@ internal partial class NotificationTray : ApplicationContext
             {
                 MessageBox.Show($"Error the file path '{tempPath}' does not exist.",
                     "Error finding path", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                ResetSettings();
+                RestartNew();
                 return;
             }
             gamePath = tempPath;
@@ -328,7 +336,10 @@ internal partial class NotificationTray : ApplicationContext
         }
         okLoad = true;
         menuItemKill.TextChanged += new EventHandler(StartServerAsync);
-        menuItemKill.TextChanged += new EventHandler(PS2ListenAsync);
+        if (!string.IsNullOrEmpty(listenConsoleSetting) && listenConsoleSetting.Contains("Listen=True"))
+        {
+            menuItemKill.TextChanged += new EventHandler(PS2ListenAsync);
+        }
         menuItemKill.TextChanged += new EventHandler(ServerStartBaloonAsync);
         menuItemKill.Text = "Stop Server and Exit"; // update menuItemText to start running async events
     }
@@ -358,6 +369,11 @@ internal partial class NotificationTray : ApplicationContext
 
             File.Move(settingsFile, oldSettings);
         }
+    }
+
+    public static void RestartNew()
+    {
+        ResetSettings();
         Process process = new();
         process.StartInfo.FileName = Environment.ProcessPath;
         process.StartInfo.UseShellExecute = true;

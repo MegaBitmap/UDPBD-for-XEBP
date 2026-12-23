@@ -170,7 +170,7 @@ partial class SyncSNL
         FreeSpaceLabel.Name = "FreeSpaceLabel";
         FreeSpaceLabel.Size = new Size(504, 20);
         FreeSpaceLabel.TabIndex = 10;
-        FreeSpaceLabel.Text = "*The memory card must have at least 1.2MB (1280KB) of unused free space\r\n";
+        FreeSpaceLabel.Text = "*The memory card must have at least 1.5MB (1500KB) of unused free space";
         // 
         // AutoStartCheckbox
         // 

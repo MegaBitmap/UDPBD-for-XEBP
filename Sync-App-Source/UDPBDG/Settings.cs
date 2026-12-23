@@ -113,7 +113,8 @@ public partial class Settings : Form
             outGamepath = openFileDialog.FileName;
         }
         string startupConsole = $"Console={ShowServerCheckbox.Checked}";
-        string outText = $"{outGamepath}\n{server}\n{startupConsole}";
+        string listenConsole = $"Listen={ListenCheckBox.Checked}";
+        string outText = $"{outGamepath}\n{server}\n{startupConsole}\n{listenConsole}";
         File.WriteAllText(settingsFile, outText);
 
         StartServerButton.Text = "Please Wait . . .";
@@ -225,5 +226,10 @@ public partial class Settings : Form
     private async void Settings_Shown(object sender, EventArgs e)
     {
         await LoadSettings();
+    }
+
+    private void backButton_Click(object sender, EventArgs e)
+    {
+        RestartNew();
     }
 }

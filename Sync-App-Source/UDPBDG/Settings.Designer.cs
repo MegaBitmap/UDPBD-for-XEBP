@@ -37,14 +37,16 @@ partial class Settings
         GameCountLabel = new Label();
         GamePathLabel = new Label();
         udpfs_bd_label = new Label();
+        ListenCheckBox = new CheckBox();
+        backButton = new Button();
         SuspendLayout();
         // 
         // SyncSNL
         // 
         SyncSNL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        SyncSNL.Location = new Point(12, 198);
+        SyncSNL.Location = new Point(12, 193);
         SyncSNL.Name = "SyncSNL";
-        SyncSNL.Size = new Size(600, 60);
+        SyncSNL.Size = new Size(600, 40);
         SyncSNL.TabIndex = 2;
         SyncSNL.Text = "Sync to Simple Neutrino Loader";
         SyncSNL.UseVisualStyleBackColor = true;
@@ -53,9 +55,9 @@ partial class Settings
         // SyncXEBP
         // 
         SyncXEBP.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        SyncXEBP.Location = new Point(12, 264);
+        SyncXEBP.Location = new Point(9, 239);
         SyncXEBP.Name = "SyncXEBP";
-        SyncXEBP.Size = new Size(600, 60);
+        SyncXEBP.Size = new Size(600, 40);
         SyncXEBP.TabIndex = 3;
         SyncXEBP.Text = "Sync to XEB+ Neutrino Launcher";
         SyncXEBP.UseVisualStyleBackColor = true;
@@ -64,9 +66,9 @@ partial class Settings
         // StartServerButton
         // 
         StartServerButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        StartServerButton.Location = new Point(12, 369);
+        StartServerButton.Location = new Point(9, 363);
         StartServerButton.Name = "StartServerButton";
-        StartServerButton.Size = new Size(600, 60);
+        StartServerButton.Size = new Size(600, 40);
         StartServerButton.TabIndex = 5;
         StartServerButton.Text = "Save Settings and Start Server";
         StartServerButton.UseVisualStyleBackColor = true;
@@ -76,7 +78,7 @@ partial class Settings
         // 
         ShowServerCheckbox.Anchor = AnchorStyles.Bottom;
         ShowServerCheckbox.AutoSize = true;
-        ShowServerCheckbox.Location = new Point(150, 330);
+        ShowServerCheckbox.Location = new Point(81, 324);
         ShowServerCheckbox.Name = "ShowServerCheckbox";
         ShowServerCheckbox.Size = new Size(323, 33);
         ShowServerCheckbox.TabIndex = 4;
@@ -98,7 +100,7 @@ partial class Settings
         // 
         SetPathButton.Location = new Point(12, 78);
         SetPathButton.Name = "SetPathButton";
-        SetPathButton.Size = new Size(300, 60);
+        SetPathButton.Size = new Size(230, 40);
         SetPathButton.TabIndex = 1;
         SetPathButton.Text = "Choose Game Path";
         SetPathButton.UseVisualStyleBackColor = true;
@@ -107,7 +109,7 @@ partial class Settings
         // GameCountLabel
         // 
         GameCountLabel.AutoSize = true;
-        GameCountLabel.Location = new Point(318, 94);
+        GameCountLabel.Location = new Point(248, 84);
         GameCountLabel.Name = "GameCountLabel";
         GameCountLabel.Size = new Size(155, 29);
         GameCountLabel.TabIndex = 6;
@@ -116,7 +118,7 @@ partial class Settings
         // GamePathLabel
         // 
         GamePathLabel.AutoSize = true;
-        GamePathLabel.Location = new Point(12, 141);
+        GamePathLabel.Location = new Point(12, 121);
         GamePathLabel.Name = "GamePathLabel";
         GamePathLabel.Size = new Size(132, 29);
         GamePathLabel.TabIndex = 7;
@@ -134,12 +136,36 @@ partial class Settings
         udpfs_bd_label.Text = "This mode requies ISOs to be stored inside a fixed size VHD file formatted as\r\nexFAT. Mount it to sync the game list then eject/detatch it to run the server.";
         udpfs_bd_label.Visible = false;
         // 
+        // ListenCheckBox
+        // 
+        ListenCheckBox.Anchor = AnchorStyles.Bottom;
+        ListenCheckBox.AutoSize = true;
+        ListenCheckBox.Location = new Point(81, 285);
+        ListenCheckBox.Name = "ListenCheckBox";
+        ListenCheckBox.Size = new Size(433, 33);
+        ListenCheckBox.TabIndex = 9;
+        ListenCheckBox.Text = "Listen to PS2 Output on port 18194 (0x4712)";
+        ListenCheckBox.UseVisualStyleBackColor = true;
+        // 
+        // backButton
+        // 
+        backButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        backButton.Location = new Point(12, 409);
+        backButton.Name = "backButton";
+        backButton.Size = new Size(120, 40);
+        backButton.TabIndex = 10;
+        backButton.Text = "< Back";
+        backButton.UseVisualStyleBackColor = true;
+        backButton.Click += backButton_Click;
+        // 
         // Settings
         // 
         AutoScaleDimensions = new SizeF(11F, 29F);
         AutoScaleMode = AutoScaleMode.Font;
         AutoScroll = true;
-        ClientSize = new Size(624, 441);
+        ClientSize = new Size(624, 461);
+        Controls.Add(backButton);
+        Controls.Add(ListenCheckBox);
         Controls.Add(udpfs_bd_label);
         Controls.Add(GamePathLabel);
         Controls.Add(GameCountLabel);
@@ -155,7 +181,7 @@ partial class Settings
         Margin = new Padding(5);
         MaximizeBox = false;
         MinimizeBox = false;
-        MinimumSize = new Size(0, 480);
+        MinimumSize = new Size(0, 500);
         Name = "Settings";
         Text = "UDPBDG Settings";
         HelpButtonClicked += Settings_HelpButtonClicked;
@@ -176,4 +202,6 @@ partial class Settings
     private Label GameCountLabel;
     private Label GamePathLabel;
     private Label udpfs_bd_label;
+    private CheckBox ListenCheckBox;
+    private Button backButton;
 }
