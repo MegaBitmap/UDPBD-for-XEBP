@@ -1,7 +1,7 @@
 # XEB+ neutrino Launcher Plugin
 
 This is a plugin for the Xtreme Elite Boot Plus dashboard for the PlayStation 2.  
-It allows XEB+ to load PlayStation 2 games from HDD, HDL, iLink, MMCE, MX4SIO, UDPBD, UDPFS, and USB via [neutrino](https://github.com/rickgaiser/neutrino).  
+It allows XEB+ to load PlayStation 2 games from HDD, HDL, iLink, MMCE, MX4SIO, UDPBD, UDPFS, and USB via [neutrino](https://github.com/ps2max32/neutrino).  
 
 This fork includes a sync app `UDPBDG.exe` for windows or `UDPBD-for-XEB+-CLI.dll` for Linux.  
 It automates the setup process when using UDPBD or UDPFS.  
@@ -32,7 +32,7 @@ It is NOT recommended to mismatch different versions of the XEBPLUS plugin and t
 
   * A PlayStation 2 console with a memory card that has either FreeMCBoot or PS2BBL installed.  
 [PS2BBL](https://israpps.github.io/PlayStation2-Basic-BootLoader/) is the recommended option.
-  * If using ListBuilder or UDPFS, a computer with [Python](https://www.python.org/) 3.14 installed.  
+  * If using ListBuilder or UDPFS, a computer with [Python](https://www.python.org/) 3.12-3.15 installed.  
   * All of the requirements specific to the device you want to load games from.
 
 ### UDPBD/UDPFS
@@ -653,8 +653,8 @@ https://www.psx-place.com/threads/xtremeeliteboot-s-dashboard-special-xmas-showc
 PS2Dev Team - ps2client - 2024-8-5  
 https://github.com/ps2dev/ps2client
 
-Rick Gaiser - neutrino - v1.8.0-47-g06188cc  
-https://github.com/rickgaiser/neutrino
+Rick Gaiser - neutrino - v1.9.0-beta5  
+https://github.com/ps2max32/neutrino
 
 sync-on-luma - neutrinoHDD plugin for XEB+ - forked from v2.9.7  
 https://github.com/sync-on-luma/xebplus-neutrino-loader-plugin
